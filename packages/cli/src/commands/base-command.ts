@@ -38,6 +38,7 @@ import { WorkflowFailureNotificationEventRelay } from '@/events/relays/workflow-
 import { ExecutionDataJsonStore } from '@/executions/execution-data/execution-data-json-store';
 import { ExpressionObservabilityProvider } from '@/expression-observability/expression-observability.provider';
 import { ExternalHooks } from '@/external-hooks';
+import { initEnterpriseMock } from '@/init-enterprise-mock';
 import { License } from '@/license';
 import { LoadNodesAndCredentials } from '@/load-nodes-and-credentials';
 import { CommunityPackagesConfig } from '@/modules/community-packages/community-packages.config';
@@ -227,6 +228,7 @@ export abstract class BaseCommand<F = never> {
 
 		await Container.get(PostHogClient).init();
 		await Container.get(TelemetryEventRelay).init();
+		await this.initLicense();
 		Container.get(WorkflowFailureNotificationEventRelay).init();
 
 		if (this.needsExpressionEngine) {
@@ -475,6 +477,7 @@ export abstract class BaseCommand<F = never> {
 				this.logger.error('Could not activate license', { error });
 			}
 		}
+		await initEnterpriseMock();
 	}
 
 	initWorkflowHistory() {
